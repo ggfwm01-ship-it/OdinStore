@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ODIN STORE — Real Models &amp; Active Install Actions</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1d2633;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #e0a12a;
+      --accent-hover: #efb33f;
+      --danger: #e05a5a;
+      --border: #283344;
+      --ok: #38b27a;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    body.locked { overflow: hidden; }
+
+    /* Every-Launch Warning Gate */
+    .launch-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 10, 15, 0.95);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .launch-gate.open { display: flex; }
+
+    .gate-card {
+      width: min(100%, 540px);
+      background: var(--surface);
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+
+    .gate-banner {
+      display: inline-block;
+      background: rgba(224, 90, 90, 0.16);
+      color: #ff8b8b;
+      border: 1px solid rgba(224, 90, 90, 0.45);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+
+    .gate-card h1 { font-size: 1.25rem; margin-bottom: 0.65rem; }
+    .gate-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 0.7rem; }
+    .gate-card strong { color: var(--text); }
+
+    .agree-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin: 0.9rem 0 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .agree-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .gate-status { font-size: 0.84rem; color: var(--muted); margin-bottom: 0.9rem; }
+    .gate-status.ready { color: var(--ok); }
+
+    .continue-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 0.68rem 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .continue-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .continue-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 17, 23, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .search-box { flex: 1 1 260px; max-width: 460px; }
+
+    .search-box input,
+    .filter-select {
+      padding: 0.52rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .search-box input { width: 100%; }
+
+    .controls-bar {
+      max-width: 1160px;
+      margin: 1rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters-left { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .filter-group { display: flex; align-items: center; gap: 0.4rem; }
+    .filter-group label { font-size: 0.84rem; color: var(--muted); }
+
+    .stats-pill {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .reset-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    main {
+      max-width: 1160px;
+      margin: 1rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .virtual-scroller {
+      height: 72vh;
+      min-height: 420px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #0b0e14;
+      padding: 0.85rem;
+      position: relative;
+    }
+
+    .virtual-spacer { position: relative; width: 100%; }
+
+    .virtual-window {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .badges { display: flex; gap: 0.35rem; margin-bottom: 0.35rem; flex-wrap: wrap; }
+
+    .badge-type {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(224, 161, 42, 0.14);
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .badge-dev {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      margin-bottom: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .file-line {
+      margin-top: 0.4rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #c7d2e0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 0.55rem;
+      gap: 0.4rem;
+    }
+
+    .install-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      border-radius: 7px;
+      padding: 0.38rem 0.7rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .install-btn:hover { background: var(--accent-hover); }
+
+    .empty { color: var(--muted); padding: 1.5rem; text-align: center; }
+
+    /* Install Runner Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(100%, 580px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      cursor: pointer;
+    }
+
+    .runner-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-top: 0.65rem;
+      font-size: 0.86rem;
+    }
+
+    .runner-box code, .runner-box pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #c7d2e0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.85rem;
+    }
+
+    .link-btn, .sec-btn {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .link-btn { background: var(--accent); color: #111; border: none; }
+    .link-btn:hover { background: var(--accent-hover); }
+    .sec-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .sec-btn:hover { border-color: var(--accent); }
+
+    .hash-out {
+      margin-top: 0.5rem;
+      color: var(--ok);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="launch-gate open" id="launchGate" role="dialog" aria-modal="true" aria-labelledby="launchWarningTitle">
+    <div class="gate-card">
+      <div class="gate-banner">!WARNING!</div>
+      <h1 id="launchWarningTitle">OdinStore — Android-Only &amp; Flashing Risk Notice</h1>
+      <p><strong>OdinStore is an ANDROID-only place.</strong> Only use compatible Android files and check with a parent or guardian before modifying a device.</p>
+      <p><strong>We are not responsible for bricking your device</strong>, data loss, bootloops, or hardware/software damage from flashing firmware or root packages.</p>
+      <label class="agree-label" for="agreeWarningCheckbox">
+        <input id="agreeWarningCheckbox" type="checkbox" />
+        <span>Please check the checkbox if you agree and want to continue.</span>
+      </label>
+      <div class="gate-status" id="gateStatus">Checkbox unchecked — check above to enable Continue.</div>
+      <button class="continue-btn" id="continueGateBtn" type="button" disabled>Continue to OdinStore</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">ODIN STORE</a>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Search real model (e.g. SM-S948B, SM-G973F, SM-A566B), Magisk, TWRP..." aria-label="Search real models and packages" />
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="filters-left">
+      <div class="filter-group">
+        <label for="firmwareFilter">Firmware / Type:</label>
+        <select id="firmwareFilter" class="filter-select"></select>
+      </div>
+      <div class="filter-group">
+        <label for="deviceFilter">Device Family:</label>
+        <select id="deviceFilter" class="filter-select"></select>
+      </div>
+      <button class="reset-btn" id="resetFilters" type="button">Reset</button>
+    </div>
+    <div class="stats-pill" id="statsPill">0 models</div>
+  </div>
+
+  <main>
+    <div class="virtual-scroller" id="scroller">
+      <div class="virtual-spacer" id="spacer">
+        <div class="virtual-window" id="window"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="installModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <div class="modal-head">
+        <h2 id="installTitle">Install &amp; Verification Action</h2>
+        <button class="close-btn" id="closeInstallModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="installBody"></div>
+    </div>
+  </div>
+
+  <script>
+    function initStore() {
+      const launchGate = document.getElementById("launchGate");
+      const agreeCheckbox = document.getElementById("agreeWarningCheckbox");
+      const continueGateBtn = document.getElementById("continueGateBtn");
+      const gateStatus = document.getElementById("gateStatus");
+
+      function syncGate() {
+        const ok = Boolean(agreeCheckbox && agreeCheckbox.checked);
+        continueGateBtn.disabled = !ok;
+        gateStatus.textContent = ok
+          ? "Agreement checked — click Continue to OdinStore."
+          : "Checkbox unchecked — check above to enable Continue.";
+        gateStatus.classList.toggle("ready", ok);
+      }
+
+      agreeCheckbox.addEventListener("change", syncGate);
+      agreeCheckbox.addEventListener("click", () => setTimeout(syncGate, 0));
+      continueGateBtn.addEventListener("click", () => {
+        if (!agreeCheckbox.checked) return;
+        launchGate.classList.remove("open");
+        launchGate.style.display = "none";
+        document.body.classList.remove("locked");
+      });
+      syncGate();
+
+      // Real documented Samsung Galaxy model codes & core Android flashing tools
+      const REAL_MODELS = [
+        { code: "SM-S948B", name: "Galaxy S26 Ultra (Global)", family: "Galaxy S Series" },
+        { code: "SM-S947B", name: "Galaxy S26+ (Global)", family: "Galaxy S Series" },
+        { code: "SM-S942B", name: "Galaxy S26 (Global)", family: "Galaxy S Series" },
+        { code: "SM-G973F", name: "Galaxy S10 (Global)", family: "Galaxy S Series" },
+        { code: "SM-G975F", name: "Galaxy S10+ (Global)", family: "Galaxy S Series" },
+        { code: "SM-G970F", name: "Galaxy S10e (Global)", family: "Galaxy S Series" },
+        { code: "SM-G960F", name: "Galaxy S9 (Global)", family: "Galaxy S Series" },
+        { code: "SM-N970F", name: "Galaxy Note10 (Global)", family: "Galaxy Note Series" },
+        { code: "SM-N975F", name: "Galaxy Note10+ (Global)", family: "Galaxy Note Series" },
+        { code: "SM-N960F", name: "Galaxy Note9 (Global)", family: "Galaxy Note Series" },
+        { code: "SM-A566B", name: "Galaxy A56 5G", family: "Galaxy A Series" },
+        { code: "SM-A366B", name: "Galaxy A36 5G", family: "Galaxy A Series" },
+        { code: "SM-A266B", name: "Galaxy A26 5G", family: "Galaxy A Series" },
+        { code: "SM-A176B", name: "Galaxy A17 5G", family: "Galaxy A Series" },
+        { code: "SM-A175F", name: "Galaxy A17 4G", family: "Galaxy A Series" },
+        { code: "SM-A085F", name: "Galaxy A08 4G", family: "Galaxy A Series" },
+        { code: "SM-A077F", name: "Galaxy A07s", family: "Galaxy A Series" },
+        { code: "SM-A605FN", name: "Galaxy A6+ (2018)", family: "Galaxy A Series" },
+        { code: "SM-M476B", name: "Galaxy M47 5G", family: "Galaxy M Series" },
+        { code: "SM-M176B", name: "Galaxy M17 5G", family: "Galaxy M Series" },
+        { code: "SM-M307F", name: "Galaxy M30s", family: "Galaxy M Series" },
+        { code: "SM-M205F", name: "Galaxy M20", family: "Galaxy M Series" },
+        { code: "SM-F976B", name: "Galaxy Z Fold8 Ultra", family: "Galaxy Z Series" },
+        { code: "SM-F776B", name: "Galaxy Z Flip8", family: "Galaxy Z Series" },
+        { code: "SM-E166P", name: "Galaxy F16 5G", family: "Galaxy F Series" },
+        { code: "SM-E366B", name: "Galaxy F36 5G", family: "Galaxy F Series" },
+        { code: "SM-J600G", name: "Galaxy J6", family: "Galaxy J Series" }
+      ];
+
+      const BASE_ENTRIES = [
+        {
+          id: "magisk-releases",
+          title: "Magisk App — Official GitHub Releases",
+          category: "Magisk",
+          family: "All Android",
+          modelCode: "MAGISK-APK",
+          url: "https://github.com/topjohnwu/Magisk/releases",
+          actionLabel: "Open Official Release",
+          desc: "Download the official Magisk APK from GitHub and verify the release checksums before installing on Android."
+        },
+        {
+          id: "twrp-samsung",
+          title: "TWRP Recovery — Samsung Devices Index",
+          category: "TWRP Recovery",
+          family: "All Android",
+          modelCode: "TWRP-INDEX",
+          url: "http://twrp.me/Devices/Samsung/",
+          actionLabel: "Open TWRP Index",
+          desc: "Browse official Team Win Recovery Project builds by exact Samsung device codename/model."
+        },
+        {
+          id: "frija-tool",
+          title: "Frija — Samsung Firmware Downloader Guide",
+          category: "Stock Firmware",
+          family: "All Android",
+          modelCode: "FRIJA-FUS",
+          url: "https://community.samsung.com/pk/conversations/galaxy-gallery/frija-samsung-firmware-downloader-for-pc-latest-version-2027/6b261c05fe034f434238187a",
+          actionLabel: "Open Firmware Tool",
+          desc: "Look up and download official Samsung firmware packages (BL, AP, CP, CSC) by model and CSC region."
+        },
+        {
+          id: "sammobile-fw",
+          title: "SamMobile — Firmware Archive",
+          category: "Stock Firmware",
+          family: "All Android",
+          modelCode: "SAMMOBILE",
+          url: "https://www.sammobile.com/firmwares/",
+          actionLabel: "Open Firmware Archive",
+          desc: "Search stock firmware packages by exact model number and regional CSC code."
+        }
+      ];
+
+      const MODEL_ENTRIES = REAL_MODELS.map(m => ({
+        id: `fw-${m.code}`,
+        title: `${m.code} — ${m.name}`,
+        category: "Stock Firmware",
+        family: m.family,
+        modelCode: m.code,
+        url: "https://www.sammobile.com/firmwares/",
+        actionLabel: "Start Firmware Action",
+        desc: `Official firmware lookup & flash plan for ${m.name} (${m.code}). Match exact CSC and bootloader revision.`
+      }));
+
+      const ALL_ITEMS = [...BASE_ENTRIES, ...MODEL_ENTRIES];
+
+      const firmwareFilter = document.getElementById("firmwareFilter");
+      const deviceFilter = document.getElementById("deviceFilter");
+      const searchInput = document.getElementById("searchInput");
+      const resetBtn = document.getElementById("resetFilters");
+      const statsPill = document.getElementById("statsPill");
+      const scroller = document.getElementById("scroller");
+      const spacer = document.getElementById("spacer");
+      const win = document.getElementById("window");
+
+      const categories = ["All", ...new Set(ALL_ITEMS.map(i => i.category))];
+      const families = ["All", ...new Set(ALL_ITEMS.map(i => i.family))];
+
+      firmwareFilter.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      deviceFilter.innerHTML = families.map(f => `<option value="${f}">${f}</option>`).join("");
+
+      let displayed = ALL_ITEMS;
+      const ROW_HEIGHT = 220;
+      const GAP = 13.6;
+      const OVERSCAN = 2;
+
+      function getFilteredItems() {
+        const cat = firmwareFilter.value;
+        const dev = deviceFilter.value;
+        const rawQ = searchInput.value.trim();
+        const q = rawQ.toLowerCase();
+
+        let matches = ALL_ITEMS.filter(item => {
+          const okCat = cat === "All" || item.category === cat;
+          const okDev = dev === "All" || item.family === dev;
+          if (!okCat || !okDev) return false;
+          if (!q) return true;
+          return (
+            item.modelCode.toLowerCase().includes(q) ||
+            item.title.toLowerCase().includes(q) ||
+            item.family.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q)
+          );
+        });
+
+        // If user typed a custom SM- model code not in the preset list, offer a direct lookup entry for that model
+        const upperQ = rawQ.toUpperCase();
+        if (/^SM-[A-Z0-9]{4,8}$/.test(upperQ) && !matches.some(m => m.modelCode === upperQ)) {
+          if (cat === "All" || cat === "Stock Firmware") {
+            matches = [
+              {
+                id: `custom-${upperQ}`,
+                title: `${upperQ} — Custom Model Lookup`,
+                category: "Stock Firmware",
+                family: "Custom Model Query",
+                modelCode: upperQ,
+                url: "https://www.sammobile.com/firmwares/",
+                actionLabel: "Start Firmware Action",
+                desc: `Custom model code ${upperQ}. Verify exact hardware model, CSC, and official firmware source before flashing.`
+              },
+              ...matches
+            ];
+          }
+        }
+
+        return matches;
+      }
+
+      function applyFilters() {
+        displayed = getFilteredItems();
+        scroller.scrollTop = 0;
+        renderWindow();
+      }
+
+      function getCols() {
+        const w = win.clientWidth || scroller.clientWidth - 24;
+        return Math.max(1, Math.floor((w + GAP) / (275 + GAP)));
+      }
+
+      function renderWindow() {
+        const total = displayed.length;
+        statsPill.textContent = `${total} ${total === 1 ? "entry" : "entries"}`;
+
+        if (!total) {
+          spacer.style.height = "auto";
+          win.style.position = "static";
+          win.innerHTML = `<p class="empty">No matching models or packages found.</p>`;
+          return;
+        }
+
+        win.style.position = "absolute";
+        const cols = getCols();
+        const totalRows = Math.ceil(total / cols);
+        const step = ROW_HEIGHT + GAP;
+        spacer.style.height = `${Math.max(0, totalRows * step - GAP)}px`;
+
+        const scrollTop = scroller.scrollTop;
+        const viewH = scroller.clientHeight;
+        const startRow = Math.max(0, Math.floor(scrollTop / step) - OVERSCAN);
+        const endRow = Math.min(totalRows - 1, Math.ceil((scrollTop + viewH) / step) + OVERSCAN);
+
+        const startIdx = startRow * cols;
+        const endIdx = Math.min(total, (endRow + 1) * cols);
+
+        win.style.transform = `translateY(${startRow * step}px)`;
+        const slice = displayed.slice(startIdx, endIdx);
+
+        win.innerHTML = slice.map(item => `
+          <article class="card">
+            <div>
+              <div class="badges">
+                <span class="badge-type">${item.category}</span>
+                <span class="badge-dev">${item.modelCode}</span>
+              </div>
+              <h2>${item.title}</h2>
+              <p>${item.desc}</p>
+              <div class="file-line">Source: ${item.url}</div>
+            </div>
+            <div class="card-footer">
+              <span style="font-size:0.74rem;color:var(--muted);">${item.family}</span>
+              <button class="install-btn" type="button" data-install-id="${item.id}">${item.actionLabel}</button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      // Active Install & SHA-256 Verifier Modal
+      const installModal = document.getElementById("installModal");
+      const installTitle = document.getElementById("installTitle");
+      const installBody = document.getElementById("installBody");
+
+      function downloadPlanFile(item) {
+        const planText = [
+          "ODIN STORE — INSTALL & CHECKLIST PLAN",
+          "====================================",
+          `Entry:    ${item.title}`,
+          `Category: ${item.category}`,
+          `Model:    ${item.modelCode}`,
+          `Source:   ${item.url}`,
+          "",
+          "Steps:",
+          "1. Confirm with a parent/guardian and back up important data (unlocking bootloader/flashing CSC can wipe data).",
+          "2. Download the official package from the source above.",
+          "3. Compute SHA-256 of the downloaded file and match it against the release checksum.",
+          "4. Flash only matching model/bootloader files."
+        ].join("\n");
+
+        const blob = new Blob([planText], { type: "text/plain;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `install-plan-${item.modelCode.toLowerCase()}.txt`;
+        a.click();
+        URL.revokeObjectURL(blobUrl);
+      }
+
+      async function computeSha256(file) {
+        const buf = await file.arrayBuffer();
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return [...new Uint8Array(digest)]
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function openInstallForItem(item) {
+        installTitle.textContent = `${item.title} (${item.modelCode})`;
+        installBody.innerHTML = `
+          <p style="color:var(--muted);font-size:0.9rem;">${item.desc}</p>
+          <div class="btn-row">
+            <a class="link-btn" href="${item.url}" target="_blank" rel="noopener noreferrer">Open Official Source</a>
+            <button class="sec-btn" id="savePlanBtn" type="button">Download Install Checklist (.txt)</button>
+          </div>
+          <div class="runner-box">
+            <div><strong>Local File SHA-256 Verifier (Real Browser Hash)</strong></div>
+            <p style="color:var(--muted);font-size:0.8rem;margin:0.3rem 0 0.5rem;">Pick a file you downloaded (like an .apk, .zip, or .tar) to calculate its actual SHA-256 digest locally:</p>
+            <input id="localHashFile" type="file" />
+            <div class="hash-out" id="localHashOutput">No file selected yet.</div>
+          </div>
+        `;
+        installModal.classList.add("open");
+        installModal.setAttribute("aria-hidden", "false");
+
+        document.getElementById("savePlanBtn").addEventListener("click", () => {
+          downloadPlanFile(item);
+        });
+
+        document.getElementById("localHashFile").addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          const out = document.getElementById("localHashOutput");
+          if (!file) return;
+          out.textContent = `Hashing ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`;
+          const hex = await computeSha256(file);
+          out.textContent = `SHA-256 (${file.name}):\n${hex}`;
+        });
+      }
+
+      win.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-install-id]");
+        if (!btn) return;
+        const id = btn.dataset.installId;
+        const item = displayed.find(x => x.id === id) || ALL_ITEMS.find(x => x.id === id);
+        if (item) openInstallForItem(item);
+      });
+
+      function closeInstall() {
+        installModal.classList.remove("open");
+        installModal.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("closeInstallModal").addEventListener("click", closeInstall);
+      installModal.addEventListener("click", (e) => {
+        if (e.target === installModal) closeInstall();
+      });
+
+      scroller.addEventListener("scroll", renderWindow, { passive: true });
+      window.addEventListener("resize", renderWindow);
+      firmwareFilter.addEventListener("change", applyFilters);
+      deviceFilter.addEventListener("change", applyFilters);
+      searchInput.addEventListener("input", applyFilters);
+      resetBtn.addEventListener("click", () => {
+        firmwareFilter.value = "All";
+        deviceFilter.value = "All";
+        searchInput.value = "";
+        applyFilters();
+      });
+
+      applyFilters();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initStore);
+    } else {
+      initStore();
+    }
+  </script>
+</body>
+</html>
